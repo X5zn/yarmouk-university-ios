@@ -27,13 +27,15 @@ jobs:
           xcodebuild -version
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
 
       - name: Generate Xcode Project
         run: xcodegen generate
 
       - name: Build unsigned Release app bundle
         run: |
+          mkdir -p build
+          set +e
           set -o pipefail
           xcodebuild \
             -project YarmoukUniversityApp.xcodeproj \
@@ -46,13 +48,19 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            build 2>&1 | tee build/xcodebuild.log || {
-              echo "=== FILTERED XCODEBUILD ERRORS ==="
-              grep -E "error:|BUILD FAILED|fatal error|Undefined symbol" build/xcodebuild.log | head -n 40 | while IFS= read -r line; do
-                echo "::error::${line}"
-              done
-              exit 65
-            }
+            build > build/xcodebuild.log 2>&1
+          RC=$?
+          if [ $RC -ne 0 ]; then
+            echo "xcodebuild failed with code $RC"
+            grep -E "error:|BUILD FAILED|fatal error|Undefined symbol|cannot find|type .* has no member" build/xcodebuild.log | head -n 45 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            echo "::error::=== LAST 10 LOG LINES ==="
+            tail -n 10 build/xcodebuild.log | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit $RC
+          fi
 
       - name: Package Payload into unsigned .ipa for Sideloadly
         run: |
