@@ -81,9 +81,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.0-build-${{ github.run_number }}
-          name: "جامعة اليرموك v1.0.0 (Build ${{ github.run_number }})"
+          tag_name: v1.1.0-build-${{ github.run_number }}
+          name: "جامعة اليرموك v1.1.0 (Build ${{ github.run_number }})"
           body: |
-            نسخة `.ipa` غير موقّعة جاهزة للتثبيت عبر **Sideloadly** بنفس الـ Bundle ID (`jo.edu.yu.studentportal`) للحفاظ على الجلسة.
+            إصدار **v1.1.0** — تسجيل دخول حقيقي مباشر عبر **نظام SIS (Oracle APEX)** و**الايليرنينغ (Microsoft 365 / Moodle)** مع سحب الأخبار الرسمية الحية من `yu.edu.jo`، صفر حسابات وهمية، ونظام **Liquid Glass**.
+            احتفظ بنفس الـ Apple ID والـ Bundle ID (`jo.edu.yu.studentportal`) في Sideloadly للحفاظ على جلستك.
           files: build/YarmoukUniversity-Unsigned.ipa
           make_latest: true

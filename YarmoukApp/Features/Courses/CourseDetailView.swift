@@ -140,6 +140,32 @@ struct CourseDetailView: View {
             .font(YUTheme.Typography.caption)
             .foregroundStyle(YUTheme.Colors.textOnDarkSub)
 
+            // Open real Moodle course page directly inside the app
+            Button {
+                YUHaptics.light()
+                appState.activeWebPortal = WebPortalDestination(
+                    id: "course-web-\(liveCourse.id)",
+                    title: liveCourse.title,
+                    subtitle: "elearning.yu.edu.jo",
+                    urlString: liveCourse.teamsWebFallback
+                )
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "globe")
+                        .font(.system(size: 14, weight: .semibold))
+                    Text("فتح صفحة المادة على الايليرنينغ")
+                        .font(YUTheme.Typography.callout)
+                    Spacer()
+                    Image(systemName: "arrow.up.left")
+                        .font(.system(size: 12, weight: .bold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(YUScaleButtonStyle())
+
             // Quick MS Teams Deep-Link Button
             Button {
                 YUHaptics.medium()

@@ -24,8 +24,8 @@ final class AuthViewModel {
     }
 
     func fillDemoCredentials() {
-        studentID = "2022901045"
-        password = "YU@Student2027"
+        let sid = studentID.trimmingCharacters(in: .whitespacesAndNewlines)
+        _ = sid
         errorMessage = nil
     }
 

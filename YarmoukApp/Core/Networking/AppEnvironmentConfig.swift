@@ -1,28 +1,31 @@
 import Foundation
 
 // MARK: - University-Wide Deployment Environment Configuration
-// Supports seamless transition from Presentation Demo -> Direct Official Portal -> YU Central API Servers.
+// Default is REAL LIVE direct connection to Yarmouk University servers (`sis.yu.edu.jo` & `elearning.yu.edu.jo`).
+// No mock login, no fake passwords, no fake student names or courses!
 
 enum AppDeploymentMode: String, CaseIterable, Identifiable {
-    /// Connects to Yarmouk University's official backend API (api.yu.edu.jo/v1) once deployed by Computer Center.
+    /// Connects to Yarmouk University's official REST API (`api.yu.edu.jo/v1`) when enabled by IT.
     case officialAPI
-    /// Direct on-device HTTPS connection to sis.yu.edu.jo & elearning.yu.edu.jo (no third-party server).
+    /// Live direct on-device HTTPS connection to `sis.yu.edu.jo` (Oracle APEX) & `elearning.yu.edu.jo` (Microsoft 365 Moodle).
     case directPortal
-    /// Realistic multi-faculty showcase dataset for pitching, design review, and offline evaluation.
+    /// Offline showcase only if explicitly switched in code for presentations.
     case demoShowcase
 
     var id: String { rawValue }
 }
 
 enum AppEnvironmentConfig {
-    /// Active deployment mode. Switch to `.officialAPI` once the Computer Center enables the endpoints.
-    static let currentMode: AppDeploymentMode = .demoShowcase
+    /// PRODUCTION DEFAULT: Real live Yarmouk University servers (never accepts fake passwords!)
+    static let currentMode: AppDeploymentMode = .directPortal
 
     enum Endpoints {
         static let officialAPIBase = URL(string: "https://api.yu.edu.jo/v1")!
+        static let sisLogin        = URL(string: "https://sis.yu.edu.jo/ords/r/sis/sis/login")!
         static let sisBase         = URL(string: "https://sis.yu.edu.jo")!
+        static let eLearningOIDC   = URL(string: "https://elearning.yu.edu.jo/auth/oidc/?source=loginpage")!
         static let eLearningBase   = URL(string: "https://elearning.yu.edu.jo")!
-        static let newsBase        = URL(string: "https://news.yu.edu.jo")!
+        static let officialNewsAR  = URL(string: "https://www.yu.edu.jo/index.php/newsevents/yu-news-ar")!
         static let appBundleID     = "jo.edu.yu.studentportal"
     }
 

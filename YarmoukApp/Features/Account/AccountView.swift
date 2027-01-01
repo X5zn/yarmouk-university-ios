@@ -35,10 +35,10 @@ struct AccountView: View {
 
                     // 2x2 Stat Grid
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                        statBox(label: YUStrings.Home.cumulativeGPA, value: String(format: "%.1f", profile.cumulativeAverage), accent: true)
-                        statBox(label: "ساعات مجتازة", value: "\(profile.completedHours)", accent: false)
-                        statBox(label: "ضايلك", value: "\(profile.remainingHours) ساعة", accent: false)
-                        statBox(label: "التخرج تقريباً", value: "الثاني 27/28", accent: false)
+                        statBox(label: YUStrings.Home.cumulativeGPA, value: profile.cumulativeAverage > 0 ? String(format: "%.1f", profile.cumulativeAverage) : "—", accent: true)
+                        statBox(label: "ساعات مجتازة", value: profile.completedHours > 0 ? "\(profile.completedHours)" : "—", accent: false)
+                        statBox(label: "ضايلك", value: profile.remainingHours > 0 ? "\(profile.remainingHours) ساعة" : "—", accent: false)
+                        statBox(label: "الرصيد المسجّل", value: profile.registeredHoursThisTerm > 0 ? "\(profile.registeredHoursThisTerm) ساعة" : "—", accent: false)
                     }
                 }
 
@@ -96,15 +96,15 @@ struct AccountView: View {
                 VStack(spacing: 0) {
                     accountStatusRow(
                         title: YUStrings.Companion.qaELearning,
-                        subtitle: "محدّث \(YUFormatters.arabicRelativeTimestamp(for: appState.eLearningLastSync))",
+                        subtitle: appState.eLearningConnected ? "محدّث \(YUFormatters.arabicRelativeTimestamp(for: appState.eLearningLastSync))" : "غير متصل",
                         connected: appState.eLearningConnected
-                    ) { appState.eLearningConnected = true; appState.eLearningLastSync = .now; YUHaptics.success() }
+                    ) { appState.showELearningRealLoginSheet = true }
                     rowDivider
                     accountStatusRow(
                         title: "SIS",
-                        subtitle: "محدّث \(YUFormatters.arabicRelativeTimestamp(for: appState.sisLastSync))",
+                        subtitle: appState.sisConnected ? "محدّث \(YUFormatters.arabicRelativeTimestamp(for: appState.sisLastSync))" : "غير متصل",
                         connected: appState.sisConnected
-                    ) { appState.showOTPBridgeSheet = true }
+                    ) { appState.showSISRealLoginSheet = true }
                     rowDivider
                     menuRow(title: "الأمان والتحقق الثنائي", icon: "checkmark.shield") { appState.showOTPBridgeSheet = true }
                 }

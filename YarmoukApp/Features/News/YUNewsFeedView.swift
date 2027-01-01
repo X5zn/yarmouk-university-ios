@@ -197,7 +197,7 @@ struct YUNewsFeedView: View {
                                 .foregroundStyle(YUTheme.Colors.emeraldText)
                         }
                     }
-                    Text("\(YUFormatters.arabicRelativeTimestamp(for: post.publishedAt)) · \(post.sourceKind.rawValue)")
+                    Text("\(post.publishedLabel ?? YUFormatters.arabicRelativeTimestamp(for: post.publishedAt)) · \(post.sourceKind.rawValue)")
                         .font(.system(size: 12))
                         .foregroundStyle(YUTheme.Colors.textSecondary)
                 }
@@ -256,8 +256,33 @@ struct YUNewsFeedView: View {
             }
             .buttonStyle(.plain)
 
-            // Full-Bleed Crisp Photography (Zero ugly nested rounded borders!)
-            if let imageName = post.imageName {
+            // Full-Bleed Crisp Photography (Real Live YU Images via AsyncImage!)
+            if let remote = post.remoteImageURL, let url = URL(string: remote) {
+                Button {
+                    appState.activeWebPortal = WebPortalDestination(
+                        id: post.id,
+                        title: post.sourceName,
+                        subtitle: post.sourceHandle,
+                        urlString: post.articleURL
+                    )
+                } label: {
+                    AsyncImage(url: url) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image.resizable().scaledToFill()
+                        case .empty:
+                            Rectangle().fill(YUTheme.Colors.cardSecondary).overlay(ProgressView())
+                        default:
+                            EmptyView()
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 240)
+                    .clipped()
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 2)
+            } else if let imageName = post.imageName {
                 Button {
                     appState.activeWebPortal = WebPortalDestination(
                         id: post.id,

@@ -67,7 +67,7 @@ struct ServicesView: View {
                 // Services Grid
                 LazyVGrid(columns: columns, spacing: 12) {
                     NavigationLink { TranscriptView() } label: {
-                        serviceTile(title: YUStrings.Services.transcript, subtitle: YUFormatters.percentage(appState.profile?.cumulativeAverage ?? 86.4), icon: "chart.line.uptrend.xyaxis", badge: "لوحة الشرف", isGold: true)
+                        serviceTile(title: YUStrings.Services.transcript, subtitle: (appState.profile?.cumulativeAverage ?? 0) > 0 ? YUFormatters.percentage(appState.profile?.cumulativeAverage ?? 0) : "—", icon: "chart.line.uptrend.xyaxis", badge: nil, isGold: true)
                     }
                     NavigationLink { GPASimulatorView() } label: {
                         serviceTile(title: YUStrings.Services.gpaSimulator, subtitle: "توقّع معدلك الآن", icon: "slider.horizontal.3", badge: nil, isGold: false)

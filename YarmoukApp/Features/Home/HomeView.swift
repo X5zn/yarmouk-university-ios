@@ -25,6 +25,9 @@ struct HomeView: View {
                     )
                 case .normal:
                     if let profile = appState.profile {
+                        if !appState.sisConnected || !appState.eLearningConnected {
+                            syncPromptBanner
+                        }
                         todayHeroCard
                         quickActionsRow
                         dualActionStrip
@@ -88,6 +91,38 @@ struct HomeView: View {
             }
             .buttonStyle(YUScaleButtonStyle())
         }
+    }
+
+    // Real Portal Sync Prompt (only visible if one of the two university portals isn't signed in yet)
+    private var syncPromptBanner: some View {
+        Button {
+            YUHaptics.light()
+            if !appState.sisConnected {
+                appState.showSISRealLoginSheet = true
+            } else {
+                appState.showELearningRealLoginSheet = true
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(YUTheme.Colors.emeraldText)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(!appState.sisConnected ? "أكمل الربط مع نظام SIS" : "أكمل الربط مع الايليرنينغ")
+                        .font(YUTheme.Typography.callout)
+                        .foregroundStyle(YUTheme.Colors.textPrimary)
+                    Text(!appState.sisConnected ? "لسحب المعدل التراكمي والجدول والقاعات الحقيقية" : "لسحب جميع موادك وواجباتك وإشعاراتك الحقيقية")
+                        .font(YUTheme.Typography.micro)
+                        .foregroundStyle(YUTheme.Colors.textSecondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(YUTheme.Colors.emeraldText)
+            }
+            .yuCard(cornerRadius: 16, padding: 12)
+        }
+        .buttonStyle(YUScaleButtonStyle())
     }
 
     // Quiet High-Craft Summary Card

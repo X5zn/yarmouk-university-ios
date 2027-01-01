@@ -13,7 +13,7 @@ struct GPASimulatorView: View {
     }
 
     private var priorAverage: Double {
-        appState.profile?.cumulativeAverage ?? 86.4
+        appState.profile?.cumulativeAverage ?? 0.0
     }
 
     private var projectedSemesterHours: Double {

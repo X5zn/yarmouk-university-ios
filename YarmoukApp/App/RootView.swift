@@ -137,6 +137,16 @@ struct RootView: View {
                 .presentationCornerRadius(YUTheme.Radii.sheet)
                 .environment(\.layoutDirection, .rightToLeft)
         }
+        .sheet(isPresented: $state.showSISRealLoginSheet) {
+            SISRealSessionSheet()
+                .presentationCornerRadius(YUTheme.Radii.sheet)
+                .environment(\.layoutDirection, .rightToLeft)
+        }
+        .sheet(isPresented: $state.showELearningRealLoginSheet) {
+            ELearningRealSessionSheet()
+                .presentationCornerRadius(YUTheme.Radii.sheet)
+                .environment(\.layoutDirection, .rightToLeft)
+        }
         .sheet(item: $state.activeWebPortal) { dest in
             InAppWebPortalSheet(destination: dest)
                 .presentationCornerRadius(YUTheme.Radii.sheet)
