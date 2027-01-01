@@ -56,7 +56,7 @@ struct HomeView: View {
                 Text(YUStrings.Home.greeting(appState.profile?.firstName ?? "طالبنا"))
                     .font(YUTheme.Typography.title)
                     .foregroundStyle(YUTheme.Colors.textPrimary)
-                Text("\(appState.profile?.major ?? "علوم الحاسوب") · \(appState.profile?.currentYearLabel ?? "السنة الثالثة")")
+                Text("\(appState.profile?.major ?? YUStrings.App.name) · \(appState.profile?.currentYearLabel ?? "")")
                     .font(YUTheme.Typography.caption)
                     .foregroundStyle(YUTheme.Colors.textSecondary)
                     .lineLimit(1)

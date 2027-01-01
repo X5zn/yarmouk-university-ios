@@ -1,14 +1,13 @@
 import Foundation
 
-// MARK: - Secure Yarmouk SIS SMS OTP Relay Bridge (Google Apps Script)
-// Integrates directly with the student's Apple Shortcuts -> Google Apps Script bridge:
-// 1. iPhone receives SIS SMS verification code (6 digits)
-// 2. Apple Shortcut strips whitespace & forwards via HTTPS GET to the relay URL
-// 3. OTPRelayClient polls the relay URL securely until a valid 6-digit code (`^\d{6}$`) arrives
-// Security: URL stored in Keychain, raw OTP digits are NEVER logged or persisted to disk.
+// MARK: - Optional Institutional SMS Verification Helper
+// Note: Public university builds do NOT ship any personal third-party endpoint.
+// Standard multi-student sign-in uses iOS native `.textContentType(.oneTimeCode)` SMS AutoFill.
+// If the university IT center deploys a dedicated HTTPS relay endpoint, it can be configured securely in Keychain.
 
 enum OTPRelayError: LocalizedError {
     case invalidEndpoint
+    case notConfigured
     case timedOut
     case cancelled
     case networkFailure(String)
@@ -17,15 +16,17 @@ enum OTPRelayError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidEndpoint:
-            return "رابط جسر رمز التحقق غير صالح."
+            return "الرابط المدخل غير صالح."
+        case .notConfigured:
+            return "خدمة الاستلام الآلي غير مفعّلة لهذا الحساب — يمكنك إدخال الرمز يدوياً أو عبر الملء التلقائي في iOS."
         case .timedOut:
-            return "انتهت مهلة انتظار رمز التحقق (75 ثانية). تأكد من وصول الرسالة وتفعيل اختصار iOS."
+            return "انتهت مهلة انتظار رمز التحقق."
         case .cancelled:
-            return "تم إلغاء انتظار رمز التحقق."
+            return "تم إلغاء الانتظار."
         case .networkFailure(let detail):
-            return "تعذر الاتصال بجسر الرمز: \(detail)"
+            return "تعذر الاتصال: \(detail)"
         case .noCodeYet:
-            return "لا يوجد رمز جديد بعد."
+            return "لم يصل رمز جديد بعد."
         }
     }
 }
@@ -39,38 +40,38 @@ struct OTPRelayCheckResult: Sendable {
 actor OTPRelayClient {
     static let shared = OTPRelayClient()
 
-    /// Default Google Apps Script endpoint provided by the student (overridable in Settings & stored in Keychain)
-    static let defaultRelayURLString = "https://script.google.com/macros/s/AKfycbwVUetNmZ0yZP5FUoY9OekNIomW7x8oX3KvQwMCM0Dh-8XN1xjnAiN0HhT1h7Lf1vby/exec"
+    /// Empty by default in university-wide builds — zero personal URLs hardcoded in source.
+    static let defaultRelayURLString = ""
 
-    private let keychainKey = "yu_otp_relay_url_v1"
+    private let keychainKey = "yu_institutional_otp_endpoint_v1"
     private let session: URLSession
 
     private init() {
-        let config = URLSessionConfiguration.ephemeral // Never cache OTP responses on disk
+        let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 12
         config.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         self.session = URLSession(configuration: config)
     }
 
     func savedRelayURLString() -> String {
-        if let stored = try? KeychainStore.shared.load(String.self, forKey: keychainKey),
-           !stored.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return stored
-        }
-        return Self.defaultRelayURLString
+        (try? KeychainStore.shared.load(String.self, forKey: keychainKey)) ?? ""
     }
 
     func updateRelayURL(_ urlString: String) throws {
         let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            KeychainStore.shared.delete(forKey: keychainKey)
+            return
+        }
         guard let url = URL(string: trimmed), url.scheme == "https", url.host != nil else {
             throw OTPRelayError.invalidEndpoint
         }
         try KeychainStore.shared.save(trimmed, forKey: keychainKey)
     }
 
-    /// Single non-blocking check against the Apps Script endpoint (reads plain text or JSON `{code/otp/value}`)
     func fetchLatestCodeOnce(from customURLString: String? = nil) async throws -> OTPRelayCheckResult {
-        let raw = customURLString ?? savedRelayURLString()
+        let raw = (customURLString ?? savedRelayURLString()).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { throw OTPRelayError.notConfigured }
         guard let url = URL(string: raw), url.scheme == "https" else {
             throw OTPRelayError.invalidEndpoint
         }
@@ -88,7 +89,7 @@ actor OTPRelayClient {
         }
 
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-            throw OTPRelayError.networkFailure("استجابة HTTP غير متوقعة")
+            throw OTPRelayError.networkFailure("استجابة غير متوقعة")
         }
 
         let latency = Int(Date.now.timeIntervalSince(started) * 1000)
@@ -100,12 +101,12 @@ actor OTPRelayClient {
         return OTPRelayCheckResult(code: code, receivedAt: .now, latencyMs: latency)
     }
 
-    /// Polls cleanly until a fresh valid 6-digit OTP appears or timeout expires.
     func pollForOTP(
         timeoutSeconds: TimeInterval = 75,
         intervalSeconds: TimeInterval = 2.5,
         onStatus: (@Sendable (Int) -> Void)? = nil
     ) async throws -> OTPRelayCheckResult {
+        guard !savedRelayURLString().isEmpty else { throw OTPRelayError.notConfigured }
         let deadline = Date.now.addingTimeInterval(timeoutSeconds)
         var attempt = 0
 
@@ -115,19 +116,14 @@ actor OTPRelayClient {
             onStatus?(attempt)
 
             do {
-                let result = try await fetchLatestCodeOnce()
-                return result
-            } catch OTPRelayError.noCodeYet {
-                try await Task.sleep(nanoseconds: UInt64(intervalSeconds * 1_000_000_000))
-            } catch OTPRelayError.networkFailure {
-                // Transient mobile connection hiccup — retry gracefully until deadline
+                return try await fetchLatestCodeOnce()
+            } catch OTPRelayError.noCodeYet, OTPRelayError.networkFailure {
                 try await Task.sleep(nanoseconds: UInt64(intervalSeconds * 1_000_000_000))
             }
         }
         throw OTPRelayError.timedOut
     }
 
-    /// Extracts strictly a 6-digit numeric OTP from either JSON (`{"otp":"123456"}`) or plain text
     static func extractSixDigitOTP(from raw: String) -> String? {
         if let data = raw.data(using: .utf8),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {

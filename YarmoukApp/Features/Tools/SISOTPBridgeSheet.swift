@@ -8,7 +8,7 @@ struct SISOTPBridgeSheet: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
-    @State private var relayURL: String = OTPRelayClient.defaultRelayURLString
+    @State private var relayURL: String = ""
     @State private var capturedDigits: String = ""
     @State private var statusText: String = "جاهز لاستقبال رمز التحقق (6 أرقام) تلقائياً"
     @State private var isPolling: Bool = false
@@ -66,12 +66,11 @@ struct SISOTPBridgeSheet: View {
                     }
                     .yuCard()
 
-                    // Optional Automated Relay Setting
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("رابط التوجيه الآلي لرمز التحقق")
+                        Text("خادم التحقق المؤسسي (اختياري لمركز الحاسب)")
                             .font(YUTheme.Typography.caption)
                             .foregroundStyle(YUTheme.Colors.textSecondary)
-                        TextField("https://...", text: $relayURL)
+                        TextField("https://api.yu.edu.jo/...", text: $relayURL)
                             .font(YUTheme.Typography.micro)
                             .environment(\.layoutDirection, .leftToRight)
                             .padding(12)
@@ -124,7 +123,7 @@ struct SISOTPBridgeSheet: View {
                 .padding(.vertical, YUTheme.Spacing.md)
             }
             .background(YUTheme.Colors.canvas.ignoresSafeArea())
-            .navigationTitle("التحقق التلقائي")
+            .navigationTitle("التحقق الثنائي")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

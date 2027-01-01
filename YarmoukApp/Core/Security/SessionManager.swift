@@ -1,11 +1,15 @@
 import Foundation
 import Observation
+import WebKit
 
-// MARK: - Unified Authentication & Session Persistence Manager
+// MARK: - Multi-Student Isolated Session Manager
+// Ensures complete privacy when different students log in/out on the same device:
+// zero raw passwords stored, short-lived tokens inside iOS Keychain, full WebKit cookie & temp PDF purge on sign-out.
+
 @Observable
 final class SessionManager {
     private enum Keys {
-        static let authSession = "yu_sso_session_v1"
+        static let authSession   = "yu_sso_session_v1"
         static let lastStudentID = "yu_last_student_id"
     }
 
@@ -16,6 +20,12 @@ final class SessionManager {
     var isAuthenticated: Bool {
         guard let session = currentSession else { return false }
         return !session.isExpired
+    }
+
+    /// Returns a student-scoped UserDefaults key so absences/custom exams never leak between accounts.
+    func scopedKey(_ base: String) -> String {
+        let sid = currentSession?.studentID ?? "guest"
+        return "\(base)_\(sid)"
     }
 
     var lastStudentID: String {
@@ -53,8 +63,28 @@ final class SessionManager {
         try? keychain.save(session.studentID, forKey: Keys.lastStudentID)
     }
 
+    /// Full multi-student privacy purge: Keychain tokens, HTTP cookies, WebKit data, and temporary cached PDFs.
+    @MainActor
     func signOut() {
         keychain.delete(forKey: Keys.authSession)
         currentSession = nil
+
+        // Purge URLSession cookies
+        Task { await YUNetworkClient.shared.clearCookies() }
+
+        // Purge WKWebView session cookies & local storage so the next student starts fresh
+        let dataStore = WKWebsiteDataStore.default()
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        dataStore.fetchDataRecords(ofTypes: types) { records in
+            dataStore.removeData(ofTypes: types, for: records) {}
+        }
+
+        // Purge temp generated/downloaded lecture PDFs
+        let tmp = FileManager.default.temporaryDirectory
+        if let items = try? FileManager.default.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil) {
+            for item in items where item.lastPathComponent.hasPrefix("YU_") && item.pathExtension == "pdf" {
+                try? FileManager.default.removeItem(at: item)
+            }
+        }
     }
 }

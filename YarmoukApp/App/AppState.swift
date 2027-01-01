@@ -122,7 +122,7 @@ final class AppState {
         exams.count + customExams.count
     }
 
-    init(dataService: UniversityDataService = MockYUService(), sessionManager: SessionManager = SessionManager()) {
+    init(dataService: UniversityDataService = AppEnvironmentConfig.makeDataService(), sessionManager: SessionManager = SessionManager()) {
         self.dataService = dataService
         self.sessionManager = sessionManager
 
@@ -138,27 +138,33 @@ final class AppState {
         if UserDefaults.standard.object(forKey: "yu_attendance_prompt_enabled") != nil {
             self.attendancePromptEnabled = UserDefaults.standard.bool(forKey: "yu_attendance_prompt_enabled")
         }
-        loadPersistedTrackers()
+        reloadScopedTrackers()
     }
 
-    // MARK: - Persistence for Absences & Custom Exams
-    private func loadPersistedTrackers() {
-        if let data = UserDefaults.standard.data(forKey: "yu_absence_counts"),
+    // MARK: - Per-Student Isolated Persistence (Safe for Shared Devices & Official Release)
+    func reloadScopedTrackers() {
+        let absKey = sessionManager.scopedKey("yu_absence_counts")
+        let exKey = sessionManager.scopedKey("yu_custom_exams")
+        if let data = UserDefaults.standard.data(forKey: absKey),
            let decoded = try? JSONDecoder().decode([String: Int].self, from: data) {
             absenceCounts = decoded
+        } else {
+            absenceCounts = [:]
         }
-        if let data = UserDefaults.standard.data(forKey: "yu_custom_exams"),
+        if let data = UserDefaults.standard.data(forKey: exKey),
            let decoded = try? JSONDecoder().decode([CustomExamEntry].self, from: data) {
             customExams = decoded
+        } else {
+            customExams = []
         }
     }
 
     private func saveTrackers() {
         if let data = try? JSONEncoder().encode(absenceCounts) {
-            UserDefaults.standard.set(data, forKey: "yu_absence_counts")
+            UserDefaults.standard.set(data, forKey: sessionManager.scopedKey("yu_absence_counts"))
         }
         if let data = try? JSONEncoder().encode(customExams) {
-            UserDefaults.standard.set(data, forKey: "yu_custom_exams")
+            UserDefaults.standard.set(data, forKey: sessionManager.scopedKey("yu_custom_exams"))
         }
     }
 
@@ -326,6 +332,14 @@ final class AppState {
         profile = nil
         courses = []
         transcript = nil
+        financialSummary = nil
+        exams = []
+        libraryStatus = nil
+        notifications = []
+        absenceCounts = [:]
+        attendanceLogs = []
+        customExams = []
+        todayCheckInDoneCourseIds = []
         selectedTab = .home
         sisConnected = false
         eLearningConnected = false

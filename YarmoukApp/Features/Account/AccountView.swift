@@ -106,7 +106,7 @@ struct AccountView: View {
                         connected: appState.sisConnected
                     ) { appState.showOTPBridgeSheet = true }
                     rowDivider
-                    menuRow(title: "التحقق التلقائي بالرسائل", icon: "checkmark.shield") { appState.showOTPBridgeSheet = true }
+                    menuRow(title: "الأمان والتحقق الثنائي", icon: "checkmark.shield") { appState.showOTPBridgeSheet = true }
                 }
                 .background(YUTheme.Colors.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(YUTheme.Colors.border, lineWidth: 1))
