@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>جامعة اليرموك</title>
+<style>
+  :root {
+    --emerald: #006B3F;
+    --emerald-text: #006B3F;
+    --emerald-soft: #E8F2ED;
+    --gold-text: #8C6B0B;
+    --purple: #5F4BB6;
+    --purple-bg: #F0EDF9;
+    --canvas: #F2F4F3;
+    --card: #FFFFFF;
+    --card-sec: #EFEFEF;
+    --border: #E2E5E3;
+    --sep: #E5E7E6;
+    --text: #111513;
+    --text-sec: #5F6863;
+    --text-ter: #8A928E;
+    --nav-bg: rgba(255,255,255,0.88);
+    --nav-ring: #DFE3E1;
+    --nav-inact: #707A75;
+    --nav-active-bg: #E8F2ED;
+    --danger: #C63532;
+    --shadow: 0 4px 14px rgba(0,0,0,0.04);
+  }
+  .dark {
+    --emerald-text: #30C47F;
+    --emerald-soft: #13261E;
+    --gold-text: #DEC059;
+    --purple: #A695F5;
+    --purple-bg: #211B33;
+    --canvas: #000000;
+    --card: #141615;
+    --card-sec: #1F2220;
+    --border: #2A2E2C;
+    --sep: #252927;
+    --text: #F5F7F6;
+    --text-sec: #98A09C;
+    --text-ter: #6D7571;
+    --nav-bg: rgba(26,29,27,0.84);
+    --nav-ring: #2D322F;
+    --nav-inact: #8E9692;
+    --nav-active-bg: rgba(255,255,255,0.10);
+    --danger: #EF6A67;
+    --shadow: none;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "SF Pro Text", "Segoe UI", "Segoe UI Arabic", Tahoma, Arial, sans-serif;
+  }
+  body {
+    background: #111312;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 12px 34px;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+    background: #1A1D1B; border: 1px solid #2D322F;
+    padding: 8px 12px; border-radius: 99px; margin-bottom: 14px;
+  }
+  .toolbar button { border: none; background: transparent; color: #C5CCC8; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; cursor: pointer; }
+  .toolbar button.active { background: #006B3F; color: #fff; }
+  .toolbar button.mode { background: #2D322F; color: #fff; }
+
+  .phone {
+    width: 393px; height: 852px;
+    background: var(--canvas);
+    border-radius: 52px;
+    border: 10px solid #1C1E1D;
+    box-shadow: 0 28px 72px rgba(0,0,0,0.55);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+  }
+  .di { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; background: #000; border-radius: 99px; z-index: 60; }
+  .sb { height: 48px; padding: 14px 28px 0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .scr { flex: 1; overflow-y: auto; padding-bottom: 104px; scrollbar-width: none; }
+  .scr::-webkit-scrollbar { display: none; }
+  .padded { padding: 8px 16px 0; }
+
+  /* Header */
+  .hdr { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+  .yu-logo {
+    width: 44px; height: 44px; border-radius: 50%; background: #fff;
+    border: 0.8px solid var(--border); padding: 4px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .yu-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .icon-circle {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--card); border: 0.6px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text); position: relative; cursor: pointer;
+  }
+  .unread-dot { position: absolute; top: 9px; left: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); border: 1.5px solid var(--card); }
+
+  /* Quiet Hero Card (Apple Wallet Style — Zero Aurora/Glow) */
+  .hero {
+    background: linear-gradient(160deg, #0E231A, #0A1A13);
+    border: 0.6px solid rgba(255,255,255,0.10);
+    border-radius: 22px; padding: 18px 16px 16px; color: #fff; margin-bottom: 14px;
+  }
+  .hero-inset {
+    background: rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 12px 13px; margin-top: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+
+  /* Quick Action Tiles — Clean Monochrome SF Outline Style */
+  .qa-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .qa-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; color: var(--text-sec); font-size: 11.5px; font-weight: 500; cursor: pointer; }
+  .qa-box {
+    width: 100%; height: 50px; border-radius: 14px;
+    background: var(--card); border: 0.6px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text); box-shadow: var(--shadow);
+  }
+  .qa-box svg { width: 21px; height: 21px; }
+
+  /* Dual Strip */
+  .dual { display: flex; gap: 10px; margin-bottom: 18px; }
+  .btn-em {
+    flex: 1.1; border: none; background: #006B3F; color: #fff;
+    border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer;
+  }
+  .btn-plain {
+    flex: 1; border: 0.6px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: var(--shadow);
+  }
+
+  /* Native iOS Grouped List Card */
+  .sec-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .grouped {
+    background: var(--card); border: 0.6px solid var(--border);
+    border-radius: 18px; overflow: hidden; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .grow {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-bottom: 0.5px solid var(--sep); cursor: pointer;
+  }
+  .grow:last-child { border-bottom: none; }
+  .grow-ic { width: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cbar { width: 3.5px; height: 34px; border-radius: 99px; flex-shrink: 0; }
+  .chev { color: var(--text-ter); display: flex; align-items: center; }
+
+  /* Instagram / Facebook Editorial Feed */
+  .news-topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px 8px; background: var(--canvas);
+  }
+  .highlights {
+    display: flex; gap: 14px; overflow-x: auto; padding: 8px 16px 12px;
+    scrollbar-width: none;
+  }
+  .highlights::-webkit-scrollbar { display: none; }
+  .hl { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 60px; flex-shrink: 0; font-size: 11px; color: var(--text-sec); }
+  .hl-ring {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--card); border: 1.2px solid var(--border);
+    display: flex; align-items: center; justify-content: center; color: var(--text);
+  }
+  .hl-ring svg { width: 21px; height: 21px; }
+
+  .underline-tabs { display: flex; border-bottom: 0.5px solid var(--sep); }
+  .utab {
+    flex: 1; text-align: center; padding: 10px 0 9px; font-size: 14px;
+    color: var(--text-sec); font-weight: 400; position: relative; cursor: pointer;
+    border: none; background: none;
+  }
+  .utab.active { color: var(--text); font-weight: 600; }
+  .utab.active::after {
+    content: ""; position: absolute; bottom: 0; left: 16%; right: 16%;
+    height: 1.8px; background: var(--text); border-radius: 99px;
+  }
+
+  .post { padding: 14px 0; border-bottom: 0.5px solid var(--sep); background: var(--canvas); }
+  .post-hdr { display: flex; align-items: center; gap: 10px; padding: 0 16px 9px; }
+  .post-avatar-mono {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--card-sec);
+    display: flex; align-items: center; justify-content: center; color: var(--text); flex-shrink: 0;
+  }
+  .post-copy { padding: 0 16px 10px; }
+  .post-title { font-size: 15px; font-weight: 600; line-height: 1.4; margin-bottom: 3px; }
+  .post-body { font-size: 13.5px; color: var(--text-sec); line-height: 1.48; }
+  .post-media { width: 100%; height: 248px; object-fit: cover; display: block; }
+  .post-actions { display: flex; align-items: center; gap: 20px; padding: 10px 16px 2px; color: var(--text); }
+  .pact { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-sec); font-weight: 500; }
+  .pact svg { width: 20px; height: 20px; color: var(--text); }
+
+  /* Floating Native Frosted Bottom Bar */
+  .dock {
+    position: absolute; bottom: 14px; left: 13px; right: 13px;
+    display: flex; align-items: center; gap: 10px; z-index: 40;
+  }
+  .pill-nav {
+    flex: 1; background: var(--nav-bg); backdrop-filter: blur(22px);
+    border: 0.6px solid var(--nav-ring); border-radius: 999px;
+    padding: 4px 5px; display: flex; align-items: center;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+  }
+  .tb {
+    flex: 1; border: none; background: transparent; color: var(--nav-inact);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 7px 2px; border-radius: 99px; font-size: 10px; font-weight: 500; cursor: pointer;
+  }
+  .tb svg { width: 19px; height: 19px; }
+  .tb.active { color: var(--emerald-text); background: var(--nav-active-bg); font-weight: 600; }
+  .fab {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    background: var(--nav-bg); backdrop-filter: blur(22px);
+    border: 0.6px solid var(--nav-ring); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.22); cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="active" onclick="go('home')">الرئيسية</button>
+  <button onclick="go('news')">أخبار اليرموك</button>
+  <button onclick="go('account')">حسابي</button>
+  <button class="mode" id="modeBtn" onclick="toggleMode()">الوضع الفاتح</button>
+</div>
+
+<div class="phone dark" id="phone">
+  <div class="di"></div>
+  <div class="sb"><span class="tabular">12:08</span><span style="font-size:11px;letter-spacing:1px;">5G</span></div>
+  <div class="scr" id="scr"></div>
+
+  <div class="dock">
+    <nav class="pill-nav">
+      <button class="tb active" data-t="home" onclick="go('home')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l8.5 7.4V20a1 1 0 0 1-1 1h-5.2v-5.8H9.7V21H4.5a1 1 0 0 1-1-1v-9.4L12 3.2z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="tb" data-t="schedule" onclick="go('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v3.5M16 3v3.5M3.5 9.8h17"/></svg>
+        <span>الجدول</span>
+      </button>
+      <button class="tb" data-t="news" onclick="go('news')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 9h9M7.5 13h5.5M7.5 16.5h7.5"/></svg>
+        <span>الأخبار</span>
+      </button>
+      <button class="tb" data-t="summary" onclick="go('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 3.5h8l4 4v13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M9 12.5h6M9 16h4.5"/></svg>
+        <span>الملخص</span>
+      </button>
+      <button class="tb" data-t="account" onclick="go('account')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 19.6c1.5-3.6 4.4-5.4 7.2-5.4s5.7 1.8 7.2 5.4"/></svg>
+        <span>حسابي</span>
+      </button>
+    </nav>
+    <button class="fab" aria-label="بحث">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="M19.5 19.5l-3.8-3.8"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const LOGO = '../YarmoukApp/Resources/Assets.xcassets/yu_official_logo.imageset/yu_official_logo.png';
+const IMG_AI = '../YarmoukApp/Resources/Assets.xcassets/event_ai_summit.imageset/event_ai_summit.png';
+const IMG_BK = '../YarmoukApp/Resources/Assets.xcassets/event_book_fair.imageset/event_book_fair.png';
+
+const icChev = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>`;
+const icBell = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 14.5 18 8z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>`;
+const icVerified = `<svg width="13" height="13" viewBox="0 0 24 24" fill="var(--emerald-text)"><path d="M12 2l2.4 2.1 3.1-.3.8 3 2.8 1.5-1.1 3 1.1 3-2.8 1.5-.8 3-3.1-.3L12 22l-2.4-2.1-3.1.3-.8-3-2.8-1.5 1.1-3-1.1-3 2.8-1.5.8-3 3.1.3L12 2z"/><path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+let state = { screen: 'home', dark: true, feedTab: 'لك' };
+
+function render() {
+  const el = document.getElementById('scr');
+  document.querySelectorAll('.tb').forEach(b => b.classList.toggle('active', b.dataset.t === state.screen));
+
+  if (state.screen === 'home') {
+    el.innerHTML = `<div class="padded">
+      <div class="hdr">
+        <div class="yu-logo"><img src="${LOGO}" alt="جامعة اليرموك"/></div>
+        <div>
+          <div style="font-size:18px;font-weight:700;line-height:1.2;">أهلاً أحمد</div>
+          <div style="font-size:12px;color:var(--text-sec);">علوم الحاسوب · السنة الثالثة</div>
+        </div>
+        <button class="icon-circle" style="margin-right:auto;">${icBell}<span class="unread-dot"></span></button>
+      </div>
+
+      <div class="hero" style="text-align:center;">
+        <div class="tabular" style="font-size:48px;font-weight:700;line-height:1;">3</div>
+        <div style="font-size:13.5px;color:#A8B8B0;margin-top:4px;">3 محاضرات اليوم</div>
+        <div class="hero-inset" style="text-align:right;">
+          <div>
+            <div style="font-size:11px;color:#A8B8B0;">المحاضرة الجاية <span style="color:#30C47F;">· بعد 25 د</span></div>
+            <div style="font-size:15.5px;font-weight:600;margin-top:2px;">تحليل وتصميم الخوارزميات</div>
+            <div style="font-size:11.5px;color:#A8B8B0;">CS 353 · قاعة الحسين 105</div>
+          </div>
+          <div style="text-align:left;flex-shrink:0;">
+            <div class="tabular" style="font-size:14px;font-weight:600;">10:00 ص</div>
+            <div style="font-size:11px;color:#A8B8B0;">الأحد</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-row">
+        <button class="qa-btn"><div class="qa-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v3.5M16 3v3.5M3.5 9.8h17"/></svg></div>الجدول</button>
+        <button class="qa-btn"><div class="qa-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="4" width="14" height="16.5" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></div>العلامات</button>
+        <button class="qa-btn"><div class="qa-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg></div>المعدل</button>
+        <button class="qa-btn"><div class="qa-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></div>التعلّم</button>
+      </div>
+
+      <div class="dual">
+        <button class="btn-em"><span style="display:flex;align-items:center;gap:8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>بطاقتي الجامعية</span><span style="display:flex;">${icChev}</span></button>
+        <button class="btn-plain" onclick="go('news')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-text)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>بوابات الجامعة</button>
+      </div>
+
+      <div class="sec-title">المثبتة</div>
+      <div class="grouped">
+        <div class="grow">
+          <div class="grow-ic" style="color:var(--emerald-text);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 11l2 2 4-4M4 6h16M4 12h3M4 18h10"/></svg></div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:500;">الواجبات</div><div style="font-size:12px;color:var(--text-sec);">2 مسلّم · 4 قادمة</div></div>
+          <div class="chev">${icChev}</div>
+        </div>
+        <div class="grow">
+          <div class="grow-ic" style="color:var(--purple);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v3.5M16 3v3.5M12 11v4M10 13h4"/></svg></div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:500;">الامتحانات</div><div style="font-size:12px;color:var(--text-sec);">أقرب امتحان: نظم قواعد البيانات · بعد 4 أيام</div></div>
+          <span style="width:28px;height:28px;border-radius:50%;background:var(--purple-bg);color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:600;">+</span>
+        </div>
+        <div class="grow">
+          <div class="grow-ic" style="color:var(--gold-text);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:500;">الغيابات</div><div style="font-size:12px;color:var(--text-sec);">سجلك خالٍ من الغيابات حالياً</div></div>
+          <div class="chev">${icChev}</div>
+        </div>
+      </div>
+
+      <div class="sec-title">موادي</div>
+      <div class="grouped">
+        ${[
+          ['#006B3F','تحليل وتصميم الخوارزميات','د. عمر يوسف البطاينة · CS 353'],
+          ['#1A6B8C','نظم قواعد البيانات','د. ريم سالم الشرايعة · CIS 260'],
+          ['#5F4BB6','نظم التشغيل الحديثة','د. طارق نبيل الرفاعي · CS 330'],
+          ['#2E6F55','تحليل وتصميم النظم','د. هبة ماجد العمري · CIS 342'],
+          ['#C9A227','الذكاء الاصطناعي وتعلّم الآلة','د. ليث عبد الله المومني · CS 370'],
+        ].map(([c,t,s])=>`
+          <div class="grow">
+            <div class="cbar" style="background:${c};"></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:500;">${t}</div><div style="font-size:11.5px;color:var(--text-sec);">${s}</div></div>
+            <div class="chev">${icChev}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  } else if (state.screen === 'news') {
+    el.innerHTML = `
+      <div class="news-topbar">
+        <strong style="font-size:21px;font-weight:700;">أخبار اليرموك</strong>
+        <div style="display:flex;gap:14px;align-items:center;color:var(--text);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>
+          <span style="position:relative;display:flex;">${icBell}<span class="unread-dot" style="top:0;left:0;"></span></span>
+        </div>
+      </div>
+
+      <div class="highlights">
+        ${[
+          ['الرئيسي','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],
+          ['الطلبة','<circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c1.6-3.4 4.2-5 7-5s5.4 1.6 7 5"/>'],
+          ['التعلّم','<path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'],
+          ['المكتبة','<path d="M3 20h18M5 20V10M9 20V10M15 20V10M19 20V10M2.5 10L12 4l9.5 6"/>'],
+          ['الإذاعة','<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l9-4M8 14h2M14 14h3"/>'],
+        ].map(([lb,path])=>`
+          <div class="hl"><div class="hl-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${path}</svg></div><span>${lb}</span></div>
+        `).join('')}
+      </div>
+
+      <div class="underline-tabs">
+        ${['لك','الرسمية','الكليات','الطلاب'].map(t=>`<button class="utab ${state.feedTab===t?'active':''}" onclick="state.feedTab='${t}';render()">${t}</button>`).join('')}
+      </div>
+
+      <article class="post">
+        <div class="post-hdr">
+          <div class="yu-logo" style="width:36px;height:36px;padding:3px;"><img src="${LOGO}"/></div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;">جامعة اليرموك ${icVerified}</div>
+            <div style="font-size:11.5px;color:var(--text-sec);">منذ 38 د · الرسمية</div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--text-sec)"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+        </div>
+        <div class="post-copy">
+          <div class="post-title">افتتاح ملتقى الذكاء الاصطناعي والابتكار الرقمي في مدرج الكندي</div>
+          <div class="post-body">جلسات حوارية مع خبراء التقنية الأردنية وورش عمل تطبيقية حول هندسة الأنظمة الذكية لطلبة الكلية.</div>
+        </div>
+        <img class="post-media" src="${IMG_AI}" alt="ملتقى الذكاء الاصطناعي"/>
+        <div class="post-actions">
+          <span class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20.4l-1.3-1.2C5.4 14.5 2 11.4 2 7.7 2 4.8 4.3 2.5 7.2 2.5c1.7 0 3.3.8 4.8 2.2 1.5-1.4 3.1-2.2 4.8-2.2 2.9 0 5.2 2.3 5.2 5.2 0 3.7-3.4 6.8-8.7 11.5L12 20.4z"/></svg><span class="tabular">348</span></span>
+          <span class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.3-4.6A8 8 0 1 1 21 12z"/></svg><span class="tabular">42</span></span>
+          <span class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M22 3L9.5 15.5M22 3l-7 18-3.5-8.5L3 9l19-6z"/></svg></span>
+          <span class="pact" style="margin-right:auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.2-7 4.2v-16a1 1 0 0 1 1-1z"/></svg></span>
+        </div>
+      </article>
+
+      <article class="post">
+        <div class="post-hdr">
+          <div class="post-avatar-mono">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 19.5c.8-2.8 3-4.5 5.5-4.5s4.7 1.7 5.5 4.5M14.5 15.3c2.4.3 4.3 1.8 5 4.2"/></svg>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;">نبض طلاب اليرموك</div>
+            <div style="font-size:11.5px;color:var(--text-sec);">منذ 11 س · الطلاب</div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--text-sec)"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+        </div>
+        <div class="post-copy">
+          <div class="post-title">تجميع ملخصات ونماذج سنوات سابقة لمواد الفصل الأول</div>
+          <div class="post-body">مبادرة طلابية لمشاركة ملاحظات المحاضرات في الخوارزميات وقواعد البيانات ونظم التشغيل.</div>
+        </div>
+        <img class="post-media" src="${IMG_BK}" alt="معرض الكتاب"/>
+        <div class="post-actions">
+          <span class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20.4l-1.3-1.2C5.4 14.5 2 11.4 2 7.7 2 4.8 4.3 2.5 7.2 2.5c1.7 0 3.3.8 4.8 2.2 1.5-1.4 3.1-2.2 4.8-2.2 2.9 0 5.2 2.3 5.2 5.2 0 3.7-3.4 6.8-8.7 11.5L12 20.4z"/></svg><span class="tabular">624</span></span>
+          <span class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.3-4.6A8 8 0 1 1 21 12z"/></svg><span class="tabular">94</span></span>
+          <span class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M22 3L9.5 15.5M22 3l-7 18-3.5-8.5L3 9l19-6z"/></svg></span>
+          <span class="pact" style="margin-right:auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.2-7 4.2v-16a1 1 0 0 1 1-1z"/></svg></span>
+        </div>
+      </article>
+    `;
+  } else {
+    el.innerHTML = `<div class="padded">
+      <div style="font-size:26px;font-weight:700;margin-bottom:12px;">حسابي</div>
+      <div class="grouped" style="padding:14px;display:flex;align-items:center;gap:12px;">
+        <div class="yu-logo" style="width:52px;height:52px;"><img src="${LOGO}"/></div>
+        <div>
+          <div style="font-size:16px;font-weight:600;">أحمد خالد العلي</div>
+          <div class="tabular" style="font-size:12.5px;color:var(--emerald-text);font-weight:500;">2022901045</div>
+          <div style="font-size:11.5px;color:var(--text-sec);">علوم الحاسوب · كلية تكنولوجيا المعلومات</div>
+        </div>
+      </div>
+      <div class="sec-title" style="font-size:12.5px;color:var(--text-sec);font-weight:500;padding:0 6px;">السجل الأكاديمي والخدمات</div>
+      <div class="grouped">
+        ${['الخطة الدراسية','السجل الأكاديمي','العلامات','المالية والرسوم','المعلومات الأساسية'].map(x=>`<div class="grow"><span style="flex:1;font-size:14.5px;">${x}</span><div class="chev">${icChev}</div></div>`).join('')}
+      </div>
+      <div class="sec-title" style="font-size:12.5px;color:var(--text-sec);font-weight:500;padding:0 6px;">إجراءات رسمية</div>
+      <div class="grouped">
+        <div class="grow"><span style="flex:1;font-size:14.5px;">تسجيل المواد والسحب والإضافة</span><div class="chev">${icChev}</div></div>
+        <div class="grow"><span style="flex:1;font-size:14.5px;">تسليم الواجبات</span><div class="chev">${icChev}</div></div>
+      </div>
+      <div class="sec-title" style="font-size:12.5px;color:var(--text-sec);font-weight:500;padding:0 6px;">الإعدادات والأدوات</div>
+      <div class="grouped">
+        <div class="grow"><span style="flex:1;font-size:14.5px;">الإعدادات والتنبيهات</span><div class="chev">${icChev}</div></div>
+        <div class="grow"><span style="flex:1;font-size:14.5px;">حاسبة الفاينل</span><div class="chev">${icChev}</div></div>
+        <div class="grow"><span style="flex:1;font-size:14.5px;">مواقع وبوابات الجامعة</span><div class="chev">${icChev}</div></div>
+        <div class="grow"><span style="flex:1;font-size:14.5px;">بطاقتي الجامعية</span><div class="chev">${icChev}</div></div>
+      </div>
+    </div>`;
+  }
+}
+
+function go(s) { state.screen = s; render(); document.getElementById('scr').scrollTop = 0; }
+function toggleMode() {
+  state.dark = !state.dark;
+  document.getElementById('phone').classList.toggle('dark', state.dark);
+  document.getElementById('modeBtn').textContent = state.dark ? 'الوضع الفاتح' : 'الوضع الغامق';
+}
+render();
+</script>
+</body>
+</html>

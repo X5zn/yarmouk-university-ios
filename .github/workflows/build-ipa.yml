@@ -1,0 +1,74 @@
+name: Build & Publish Unsigned IPA (Sideloadly)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "YarmoukApp/**"
+      - "project.yml"
+      - ".github/workflows/build-ipa.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    name: Build YarmoukUniversity-Unsigned.ipa
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          sudo xcode-select -s $(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)/Contents/Developer
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build unsigned Release app bundle
+        run: |
+          xcodebuild \
+            -project YarmoukUniversityApp.xcodeproj \
+            -scheme YarmoukApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            PRODUCT_BUNDLE_IDENTIFIER=jo.edu.yu.studentportal \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Package Payload into unsigned .ipa for Sideloadly
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/YarmoukApp.app build/Payload/
+          cd build
+          zip -qry YarmoukUniversity-Unsigned.ipa Payload
+          ls -lh YarmoukUniversity-Unsigned.ipa
+
+      - name: Upload .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YarmoukUniversity-Sideloadly-IPA
+          path: build/YarmoukUniversity-Unsigned.ipa
+          retention-days: 90
+
+      - name: Publish Public Direct-Download Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: v1.0.0-build-${{ github.run_number }}
+          name: "جامعة اليرموك v1.0.0 (Build ${{ github.run_number }})"
+          body: |
+            نسخة `.ipa` غير موقّعة جاهزة للتثبيت عبر **Sideloadly** بنفس الـ Bundle ID (`jo.edu.yu.studentportal`) للحفاظ على الجلسة.
+          files: build/YarmoukUniversity-Unsigned.ipa
+          make_latest: true
