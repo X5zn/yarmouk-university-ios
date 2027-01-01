@@ -15,7 +15,7 @@ permissions:
 jobs:
   build-ios-ipa:
     name: Build YarmoukUniversity-Unsigned.ipa
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repository
