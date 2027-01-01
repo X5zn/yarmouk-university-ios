@@ -67,7 +67,12 @@ actor YUNetworkClient {
             }
             throw YUNetworkError.serverError(statusCode: http.statusCode)
         }
-        guard let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1256) else {
+        let arabicLegacyEncoding = String.Encoding(
+            rawValue: CFStringConvertEncodingToNSStringEncoding(
+                CFStringEncoding(CFStringEncodings.windowsArabic.rawValue)
+            )
+        )
+        guard let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: arabicLegacyEncoding) else {
             throw YUNetworkError.parsingFailed(context: url.lastPathComponent)
         }
         return html
